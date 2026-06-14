@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarniShop NG - Trending Deals</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f7f8fa; color: #1a1a2e; }
+
+/* HEADER */
+.header { background: linear-gradient(135deg, #16213e, #0f3460); color: #fff; padding: 0 16px; }
+.header-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.logo { font-weight: 800; font-size: 22px; }
+.logo span { color: #e94560; }
+.logo small { display: block; font-size: 10px; opacity: 0.7; font-weight: 400; }
+.cart-btn { background: #e94560; border: none; color: #fff; border-radius: 30px; padding: 8px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #e94560, #f5a623); color: #fff; text-align: center; padding: 28px 16px; }
+.hero h1 { font-size: 22px; font-weight: 900; margin: 8px 0; }
+.hero p { font-size: 13px; opacity: 0.9; }
+.hero-tag { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.9; }
+
+/* SEARCH */
+.controls { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+.search-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.search-row input { flex: 1; min-width: 180px; padding: 10px 16px; border-radius: 30px; border: 2px solid #e0e0e0; font-size: 14px; outline: none; }
+.trend-btn { padding: 10px 16px; border-radius: 30px; border: 2px solid #e0e0e0; background: #fff; color: #555; font-weight: 700; font-size: 13px; cursor: pointer; }
+.trend-btn.active { background: #e94560; border-color: #e94560; color: #fff; }
+
+/* CATEGORIES */
+.cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+.cats::-webkit-scrollbar { display: none; }
+.cat-btn { padding: 7px 16px; border-radius: 30px; border: none; background: #e8e8f0; color: #444; font-weight: 600; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.cat-btn.active { background: #16213e; color: #fff; }
+
+/* GRID */
+.grid { max-width: 900px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); position: relative; }
+.card-img { background: linear-gradient(135deg, #f0f4ff, #e8f0fe); height: 100px; display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.trending-badge { position: absolute; top: 8px; left: 8px; background: #e94560; color: #fff; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 20px; letter-spacing: 1px; }
+.card-body { padding: 10px 12px 12px; }
+.card-cat { font-size: 10px; color: #e94560; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.card-name { font-weight: 700; font-size: 13px; margin-bottom: 3px; line-height: 1.3; }
+.card-desc { font-size: 11px; color: #777; margin-bottom: 8px; line-height: 1.4; }
+.card-price { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.price-now { font-weight: 900; font-size: 16px; color: #16213e; }
+.price-old { font-size: 11px; color: #bbb; text-decoration: line-through; }
+.price-off { font-size: 10px; color: #27ae60; font-weight: 700; }
+.add-btn { width: 100%; padding: 8px 0; background: linear-gradient(135deg, #16213e, #0f3460); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+/* HOW TO ORDER */
+.how { max-width: 900px; margin: 30px auto; padding: 0 16px 30px; }
+.how-box { background: linear-gradient(135deg, #16213e, #0f3460); color: #fff; border-radius: 20px; padding: 24px; text-align: center; }
+.how-box h2 { font-size: 18px; margin-bottom: 16px; }
+.steps { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.step { flex: 1; min-width: 100px; }
+.step-num { font-size: 22px; }
+.step-title { font-weight: 700; font-size: 13px; margin-top: 4px; }
+.step-sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+/* CART OVERLAY */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; }
+.overlay.open { display: block; }
+.cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(360px, 100vw); background: #fff; z-index: 101; display: flex; flex-direction: column; box-shadow: -4px 0 30px rgba(0,0,0,0.15); transform: translateX(100%); transition: transform 0.3s; }
+.cart-panel.open { transform: translateX(0); }
+.cart-header { padding: 18px 16px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+.cart-header h3 { font-weight: 800; font-size: 16px; }
+.close-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+.cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+.cart-empty { text-align: center; color: #aaa; padding-top: 50px; }
+.cart-empty .empty-icon { font-size: 44px; margin-bottom: 10px; }
+.cart-item { display: flex; gap: 10px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #f0f0f0; }
+.cart-item-emoji { font-size: 32px; min-width: 40px; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-weight: 700; font-size: 12px; }
+.cart-item-price { color: #e94560; font-weight: 800; font-size: 14px; }
+.qty-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.qty-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ddd; background: #fff; cursor: pointer; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.qty-num { font-weight: 700; font-size: 13px; }
+.remove-btn { margin-left: auto; color: #e94560; background: none; border: none; cursor: pointer; font-size: 11px; font-weight: 600; }
+.cart-footer { padding: 16px; border-top: 1px solid #eee; }
+.cart-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; margin-bottom: 14px; }
+.cart-total span:last-child { color: #e94560; }
+.wa-btn { display: block; width: 100%; padding: 13px 0; background: #25D366; color: #fff; text-align: center; border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; }
+.wa-note { font-size: 10px; color: #aaa; text-align: center; margin-top: 6px; }
+
+/* TOAST */
+.toast { display: none; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #16213e; color: #fff; padding: 10px 22px; border-radius: 30px; z-index: 999; font-weight: 600; font-size: 13px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+.toast.show { display: block; }
+
+.no-results { text-align: center; padding: 50px 20px; color: #aaa; grid-column: 1/-1; }
+.no-results .icon { font-size: 44px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">🛍️ Farni<span>Shop</span><small>Trending deals, straight to you</small></div>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span id="cart-count"></span></button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">🔥 Hot Deals — Up to 60% OFF</div>
+  <h1>Best Trending Products,<br>Curated For You</h1>
+  <p>Order via WhatsApp · Fast delivery · Real products</p>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-row">
+    <input type="text" id="search" placeholder="🔍 Search products..." oninput="renderProducts()">
+    <button class="trend-btn" id="trend-btn" onclick="toggleTrending()">🔥 Trending</button>
+  </div>
+  <div class="cats" id="cats"></div>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- HOW TO ORDER -->
+<div class="how">
+  <div class="how-box">
+    <h2>📦 How to Order</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1️⃣</div><div class="step-title">Browse & Pick</div><div class="step-sub">Find what you love</div></div>
+      <div class="step"><div class="step-num">2️⃣</div><div class="step-title">Add to Cart</div><div class="step-sub">Select your items</div></div>
+      <div class="step"><div class="step-num">3️⃣</div><div class="step-title">Order on WhatsApp</div><div class="step-sub">We confirm & deliver</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cart-total"></span></div>
+    <a class="wa-btn" id="wa-btn" href="#" target="_blank">📲 Order via WhatsApp</a>
+    <div class="wa-note">You'll be redirected to WhatsApp to confirm</div>
+  </div>
+</div>
+
+<script>
+// ⚠️ REPLACE WITH YOUR WHATSAPP NUMBER (Nigeria: 234 + number without 0)
+const WA_NUMBER = "2348144453823";
+
+const PRODUCTS = [
+  { id:1, name:"Wireless Earbuds Pro", price:29.99, old:59.99, cat:"Electronics", emoji:"🎧", trending:true, desc:"Crystal clear sound, 24hr battery, noise cancelling" },
+  { id:2, name:"LED Strip Lights", price:12.99, old:24.99, cat:"Home", emoji:"💡", trending:true, desc:"Smart color changing lights for rooms & parties" },
+  { id:3, name:"Phone Ring Holder", price:4.99, old:9.99, cat:"Accessories", emoji:"📱", trending:true, desc:"360° rotation, works with all phones" },
+  { id:4, name:"Portable Blender", price:19.99, old:39.99, cat:"Kitchen", emoji:"🥤", trending:true, desc:"USB rechargeable, make smoothies anywhere" },
+  { id:5, name:"Magnetic Car Mount", price:7.99, old:15.99, cat:"Accessories", emoji:"🚗", trending:false, desc:"Strong magnet, fits all dashboards" },
+  { id:6, name:"Posture Corrector", price:14.99, old:29.99, cat:"Health", emoji:"🧘", trending:true, desc:"Adjustable, helps back pain and posture" },
+  { id:7, name:"Mini Projector", price:49.99, old:89.99, cat:"Electronics", emoji:"📽️", trending:true, desc:"HD 1080p support, connect any device" },
+  { id:8, name:"Kitchen Digital Scale", price:9.99, old:19.99, cat:"Kitchen", emoji:"⚖️", trending:false, desc:"Precise to 0.1g, sleek and compact" },
+  { id:9, name:"Resistance Bands Set", price:11.99, old:22.99, cat:"Health", emoji:"💪", trending:true, desc:"5 levels, full body workout at home" },
+  { id:10, name:"Laptop Stand", price:16.99, old:32.99, cat:"Electronics", emoji:"💻", trending:false, desc:"Adjustable height, foldable and portable" },
+  { id:11, name:"Silk Pillowcase", price:13.99, old:27.99, cat:"Home", emoji:"🛏️", trending:true, desc:"Soft on skin & hair, reduces frizz" },
+  { id:12, name:"Reusable Water Bottle", price:8.99, old:17.99, cat:"Health", emoji:"🍶", trending:false, desc:"Keeps cold 24hrs, hot 12hrs. BPA free" },
+];
+
+const CATS = ["All","Electronics","Home","Accessories","Kitchen","Health"];
+let cart = [], selCat = "All", onlyTrending = false;
+
+// Render categories
+const catsEl = document.getElementById('cats');
+CATS.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'cat-btn' + (c === 'All' ? ' active' : '');
+  b.textContent = c;
+  b.onclick = () => { selCat = c; document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderProducts(); };
+  catsEl.appendChild(b);
+});
+
+function toggleTrending() {
+  onlyTrending = !onlyTrending;
+  document.getElementById('trend-btn').classList.toggle('active', onlyTrending);
+  renderProducts();
+}
+
+function renderProducts() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = PRODUCTS.filter(p =>
+    (selCat === 'All' || p.cat === selCat) &&
+    p.name.toLowerCase().includes(q) &&
+    (!onlyTrending || p.trending)
+  );
+  const grid = document.getElementById('grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-results"><div class="icon">🔍</div><div style="font-weight:700;font-size:15px">No products found</div><div style="font-size:12px;margin-top:4px">Try a different search or category</div></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(p => `
+    <div class="card">
+      ${p.trending ? '<div class="trending-badge">🔥 TRENDING</div>' : ''}
+      <div class="card-img">${p.emoji}</div>
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-price">
+          <span class="price-now">$${p.price}</span>
+          <span class="price-old">$${p.old}</span>
+          <span class="price-off">-${Math.round((1-p.price/p.old)*100)}%</span>
+        </div>
+        <button class="add-btn" onclick="addToCart(${p.id})">+ Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const ex = cart.find(x => x.id === id);
+  if (ex) ex.qty++; else cart.push({...p, qty:1});
+  updateCartCount();
+  showToast(p.emoji + ' Added to cart!');
+}
+
+function updateCartCount() {
+  const total = cart.reduce((s,i) => s+i.qty, 0);
+  document.getElementById('cart-count').textContent = total > 0 ? `(${total})` : '';
+}
+
+function openCart() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('cart-panel').classList.add('open');
+  renderCart();
+}
+
+function closeCart() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('cart-panel').classList.remove('open');
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+  if (cart.length === 0) {
+    el.innerHTML = '<div class="cart-empty"><div class="empty-icon">🛒</div><div style="font-weight:700">Your cart is empty</div><div style="font-size:12px;margin-top:4px">Add some trending products!</div></div>';
+    footer.style.display = 'none';
+    return;
+  }
+  el.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-emoji">${i.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">$${i.price}</div>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+          <button class="remove-btn" onclick="removeItem(${i.id})">Remove</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  const total = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  document.getElementById('cart-total').textContent = '$' + total.toFixed(2);
+  footer.style.display = 'block';
+  const msg = encodeURIComponent('Hello Farni! I want to order:\n' + cart.map(i => `• ${i.emoji} ${i.name} x${i.qty} = $${(i.price*i.qty).toFixed(2)}`).join('\n') + `\n\nTotal: $${total.toFixed(2)}`);
+  document.getElementById('wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+}
+
+function changeQty(id, d) {
+  const i = cart.find(x => x.id===id);
+  if (i) { i.qty = Math.max(1, i.qty+d); updateCartCount(); renderCart(); }
+}
+
+function removeItem(id) {
+  cart = cart.filter(x => x.id !== id);
+  updateCartCount();
+  renderCart();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+renderProducts();
+</script>
+</body>
+</html>
